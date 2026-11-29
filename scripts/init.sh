@@ -96,6 +96,23 @@ for (const section of ["dependencies", "devDependencies"]) {
 fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
 '
 
+# The files of the template that can hold a placeholder: not .git, not the
+# dependencies, not this script nor its tests (they hold placeholders as text).
+# find and grep -I exist in every grep, GNU or busybox.
+template_files() {
+  find . \( -name .git -o -name node_modules \) -prune -o -type f \
+    ! -name init.sh ! -name init.bats -print0
+}
+
+# Prints the lines of a file that match a pattern (nothing when none do), and
+# stops the script when grep itself fails.
+matches() {
+  local status=0
+
+  grep -In "$1" "$2" || status=$?
+  [[ "$status" -le 1 ]] || die "grep failed on $2"
+}
+
 # VALUES
 # ================
 ask PACKAGE_SLUG "Package slug (lowercase, kebab-case)"
@@ -123,24 +140,20 @@ fi
 # The note for the people who start from the template is not for the package.
 perl -0pi -e 's/<!-- template:start -->.*?<!-- template:end -->\n+//s' README.md
 
-# The script and the tests hold the placeholders as text, so they are left out.
-while IFS= read -r file; do
+while IFS= read -r -d '' file; do
+  [[ -n "$(matches '{{' "$file")" ]] || continue
   perl -pi -e '
     s/\{\{PACKAGE_SLUG\}\}/$ENV{PACKAGE_SLUG}/g;
     s/\{\{PACKAGE_DESCRIPTION\}\}/$ENV{PACKAGE_DESCRIPTION}/g;
     s/\{\{SERVICE_DESK_TOKEN\}\}/$ENV{SERVICE_DESK_TOKEN}/g;
   ' "$file"
-done < <(
-  grep -rIl '{{' . \
-    --exclude-dir=.git --exclude-dir=node_modules \
-    --exclude=init.sh --exclude=init.bats || true
-)
+done < <(template_files)
 
-leftover="$(
-  grep -rIn '{{[A-Z_]*}}' . \
-    --exclude-dir=.git --exclude-dir=node_modules \
-    --exclude=init.sh --exclude=init.bats || true
-)"
+leftover=""
+while IFS= read -r -d '' file; do
+  found="$(matches '{{[A-Z_]*}}' "$file")"
+  [[ -z "$found" ]] || leftover+="${file}:${found}"$'\n'
+done < <(template_files)
 [[ -z "$leftover" ]] || die "placeholders left:"$'\n'"${leftover}"
 
 # INSTALL AND PUBLISH
