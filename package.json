@@ -52,8 +52,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup --config config/dev-tools/tsup.config.js",
-    "docs": "typedoc --options config/dev-tools/typedoc.json",
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean",
     "eslint": "eslint . --config config/dev-tools/eslint.config.js",
     "eslint:fix": "eslint . --config config/dev-tools/eslint.config.js --fix",
     "postinstall": "bash node_modules/@zairakai/js-dev-tools/scripts/setup-project.sh --silent || true",
@@ -64,20 +63,21 @@
     "prettier": "prettier . --check --config config/dev-tools/prettier.config.js",
     "prettier:fix": "prettier . --write --config config/dev-tools/prettier.config.js",
     "setup": "bash node_modules/@zairakai/js-dev-tools/scripts/setup-project.sh",
+    "stylelint": "bash node_modules/@zairakai/js-dev-tools/scripts/stylelint.sh",
+    "stylelint:fix": "bash node_modules/@zairakai/js-dev-tools/scripts/stylelint-fix.sh",
     "test": "vitest --config config/dev-tools/vitest.config.js",
     "typecheck": "tsc --noEmit",
     "validate": "make quality"
   },
   "devDependencies": {
-    "@types/node": "^25.4.0",
-    "@vitest/coverage-v8": "^4.0.0",
-    "@zairakai/js-dev-tools": "^3.0.0",
-    "knip": "^5.85.0",
-    "sort-package-json": "^3.6.1",
-    "tsup": "^8.0.0",
-    "typedoc": "^0.28.0",
-    "typescript": "^5.7.2",
-    "vitest": "^4.0.0"
+    "@types/node": "latest",
+    "@vitest/coverage-v8": "latest",
+    "@zairakai/js-dev-tools": "latest",
+    "knip": "latest",
+    "sort-package-json": "latest",
+    "tsup": "latest",
+    "typescript": "latest",
+    "vitest": "latest"
   },
   "engines": {
     "node": ">=24.0.0"
